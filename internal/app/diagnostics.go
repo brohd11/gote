@@ -27,6 +27,9 @@ func (s *homeScreen) configureSignColumns() {
 }
 
 func (s *homeScreen) setDiagnosticsGutter(on bool) {
+	if !on {
+		s.closeDiagnosticPopup()
+	}
 	s.diagnosticsGutter = on
 	if s.editor != nil {
 		s.editor.ShowSignColumn(diagnosticSignColumn, on)

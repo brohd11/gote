@@ -271,6 +271,7 @@ func (s *homeScreen) invalidateDocumentTools() {
 	s.closeHover()
 	s.closeSignature()
 	s.closeGitDiff()
+	s.closeDiagnosticPopup()
 	s.lspRequestID = 0
 	s.outlineRequestID = 0
 	s.outlineGeneration++

@@ -103,7 +103,11 @@ Diagnostics share the [bottom panel](editing.md#search-and-the-bottom-panel) wit
 Find in Files. **Options → LSP → Show diagnostics** reveals the Diag tab.
 Alt+pipe toggles the panel without taking focus from the editor. The active file's
 diagnostics appear first. **Options → LSP → Diagnostics gutter** toggles severity
-markers beside the editor.
+markers beside the editor. Click an **E/W/I/H** marker to show all diagnostics
+starting on that line in a popup, keeping the caret and selection in place. The
+popup includes severity, source/code when provided, and the full messages. Use
+**↑/↓**, **PgUp/PgDn**, or the wheel inside the popup to scroll; **Esc** closes it.
+Typing or clicking outside closes it and continues the action.
 
 Diagnostic scope depends on the server. Gote accepts pushed diagnostics and requests
 workspace diagnostics from servers that support them; it does not open every file

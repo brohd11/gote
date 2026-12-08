@@ -29,7 +29,7 @@ func (s *homeScreen) editorOpts(c *Ctx) editor.Opts {
 		ContextMenu:      true,
 		MenuStyle:        menuStyle,
 		ContextItems:     s.editorContextItems,
-		OnSignClick:      s.gitSignClick,
+		OnSignClick:      s.signClick,
 		IndentGuides:     s.indentGuides,
 		KittyKeyboard:    c.Config.KittyKeyboard,
 		ResolveLanguage:  languageResolver(c.Config.Lang),

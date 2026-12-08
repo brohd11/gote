@@ -101,6 +101,7 @@ type homeScreen struct {
 	panelToggles         bool                 // the bottom panel and outline may be summoned (single_file_mode.allow_panel_toggle)
 	menuBar              bool                 // the header shows its menus; minimal starts without (single_file_mode.menu_bar)
 	indentGuides         bool                 // config-selected leading-indent visualization for every buffer
+	diagnosticPopup      *diagnosticPopupUI   // cached messages at a clicked diagnostic marker
 	gitDiff              *gitDiffUI           // anchored, scrollable diff; nil also cancels pending opens
 	gutterDebounce       time.Duration        // internal test seam; production uses gitGutterDebounce
 	launchPreview        bool                 // --preview: open the reader from Init, once
@@ -321,9 +322,14 @@ func (s *homeScreen) Update(sh *core.Shared, msg tea.Msg) (next core.Screen, res
 	defer func() {
 		if result.Msg != nil {
 			s.closeGitDiff()
+			s.closeDiagnosticPopup()
 		}
 		s.dismissInvalidGitDiff()
+		s.dismissInvalidDiagnosticPopup()
 	}()
+	if act, handled := s.diagnosticPopupInput(sh, msg); handled {
+		return s, act
+	}
 	if act, handled := s.gitDiffInput(sh, msg); handled {
 		return s, act
 	}
@@ -520,7 +526,8 @@ func (s *homeScreen) View(sh *core.Shared) string {
 	body = s.viewCompletion(sh, body)
 	body = s.viewSignature(sh, body)
 	body = s.viewHover(sh, body)
-	return s.viewGitDiff(sh, body)
+	body = s.viewGitDiff(sh, body)
+	return s.viewDiagnosticPopup(sh, body)
 }
 
 func (s *homeScreen) HelpView(sh *core.Shared) string {
@@ -536,6 +543,7 @@ func (s *homeScreen) SetSize(sh *core.Shared, width, bodyHeight int) {
 	s.refreshPreview() // the pane's new width re-wraps the render
 	if resized {
 		s.closeGitDiff()
+		s.closeDiagnosticPopup()
 		// A height-only resize moves both viewports, so re-sync once, but only on a real resize:
 		// the router re-lays out every message and would undo a hand-scrolled pane.
 		s.previewAt = -1
@@ -584,8 +592,10 @@ func (s *homeScreen) Receive(sh *core.Shared, payload any) (result core.Action) 
 	defer func() {
 		if result.Msg != nil {
 			s.closeGitDiff()
+			s.closeDiagnosticPopup()
 		}
 		s.dismissInvalidGitDiff()
+		s.dismissInvalidDiagnosticPopup()
 	}()
 	if act, handled := s.receiveDocsGit(payload); handled {
 		return act
@@ -603,6 +613,7 @@ func (s *homeScreen) Receive(sh *core.Shared, payload any) (result core.Action) 
 		}()
 	case tea.BlurMsg:
 		s.closeGitDiff()
+		s.closeDiagnosticPopup()
 		s.idleDocsGit()
 	}
 	defer s.refreshDiagnostics()
@@ -632,6 +643,7 @@ func (s *homeScreen) Receive(sh *core.Shared, payload any) (result core.Action) 
 				s.closeCompletion()
 				s.closeSignature()
 				s.closeGitDiff()
+				s.closeDiagnosticPopup()
 				if s.fullPreview != nil {
 					s.fullPreview.Refresh()
 				}

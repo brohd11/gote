@@ -14,6 +14,7 @@ import (
 func (s *homeScreen) QuitGate(sh *core.Shared) (core.Action, bool) {
 	s.closeCompletion()
 	s.closeGitDiff()
+	s.closeDiagnosticPopup()
 	dirty := s.dirtyDocs(sh)
 	if len(dirty) == 0 {
 		return core.Action{}, false

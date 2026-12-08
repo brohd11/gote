@@ -57,14 +57,8 @@ func (s *homeScreen) dismissInvalidGitDiff() {
 	}
 }
 
-func (s *homeScreen) gitSignClick(sh *core.Shared, hit editor.SignClick) (core.Action, bool) {
-	if hit.Column != gitSignColumn {
-		return core.Action{}, false
-	}
-	return s.openGitDiff(sh, hit.Line, hit.X, hit.Y), true
-}
-
 func (s *homeScreen) openGitDiff(sh *core.Shared, line, x, y int) core.Action {
+	s.closeDiagnosticPopup()
 	s.closeGitDiff()
 	s.closeCompletion()
 	s.closeHover()

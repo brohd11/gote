@@ -88,6 +88,7 @@ func (s *homeScreen) togglePanes(sh *core.Shared, change func()) tea.Cmd {
 	s.closeHover()
 	s.closeSignature()
 	s.closeGitDiff()
+	s.closeDiagnosticPopup()
 	change()
 	s.rebuildModular(sh, noFocus)
 	if s.panelSlot(focus) == noFocus {
